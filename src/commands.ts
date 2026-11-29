@@ -1659,6 +1659,62 @@ export function cmdBetsUntrack(id: string, flags: CommonFlags): Promise<void> {
   });
 }
 
+// bet slips
+
+export function cmdSlipShare(flags: CommonFlags & { title?: string; bets?: string }): Promise<void> {
+  return runCommand(async () => {
+    const client = buildClient(flags);
+    const betIds = flags.bets ? flags.bets.split(",").map((b) => betId(b.trim())) : undefined;
+    const slip = await client.createSlip({ betIds, title: flags.title });
+    if (flags.json) return printJson(slip);
+    process.stdout.write(`${slip.url}  (${slip.bet_ids.length} bets)\n`);
+  });
+}
+
+export function cmdSlipShow(id: string, flags: CommonFlags): Promise<void> {
+  return runCommand(async () => {
+    const client = buildClient(flags);
+    const slip = await client.getSlip(id);
+    if (flags.json) return printJson(slip);
+    const s = slip.summary;
+    process.stdout.write(
+      `${slip.title ?? "Bet slip"}: ${s.bets} bets, $${s.staked} staked, ` +
+        `$${s.to_win} to win on open bets, ${s.won}-${s.lost} settled\n`,
+    );
+    for (const b of slip.bets) {
+      const money = b.status === "open" ? `to win $${b.to_win ?? "?"}` : `${b.result} ${b.profit ?? ""}`;
+      process.stdout.write(`- $${b.stake ?? "?"} ${b.parlay ? "parlay" : "single"}: ${money}\n`);
+      for (const l of b.legs) {
+        const g = l.game;
+        const live =
+          g && g.status === "in_progress"
+            ? ` [${g.away_score}-${g.home_score} ${[g.period, g.clock].filter(Boolean).join(" ")}]`
+            : "";
+        const prog = l.progress ? ` ${l.progress.value} ${l.progress.stat_label} vs ${l.progress.line}` : "";
+        process.stdout.write(`    ${l.selection ?? ""} ${l.side ?? ""} ${l.point ?? ""} (${l.market})${live}${prog}\n`);
+      }
+    }
+  });
+}
+
+export function cmdSlipList(flags: CommonFlags): Promise<void> {
+  return runCommand(async () => {
+    const client = buildClient(flags);
+    const rows = await client.listSlips();
+    if (flags.json) return printJson(rows);
+    for (const r of rows) process.stdout.write(`${r.url}  ${r.title ?? ""}  (${r.bet_ids.length} bets)\n`);
+  });
+}
+
+export function cmdSlipDelete(id: string, flags: CommonFlags): Promise<void> {
+  return runCommand(async () => {
+    const client = buildClient(flags);
+    await client.deleteSlip(id);
+    if (flags.json) return printJson({ ok: true, slip_id: id });
+    process.stdout.write(`slip ${id} deleted.\n`);
+  });
+}
+
 /* ── verified records ───────────────────────────────────────────────── */
 
 export function cmdRecordShow(

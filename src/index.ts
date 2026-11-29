@@ -51,6 +51,10 @@ import {
   cmdBetsGet,
   cmdBetsUntrack,
   cmdRecordShow,
+  cmdSlipShare,
+  cmdSlipShow,
+  cmdSlipList,
+  cmdSlipDelete,
   cmdRecordCreate,
   cmdRecordMe,
   cmdRecordPick,
@@ -62,7 +66,7 @@ import {
   cmdStream,
 } from "./commands.js";
 
-export const VERSION = "0.57.0";
+export const VERSION = "0.58.0";
 
 const program = new Command();
 
@@ -790,6 +794,44 @@ bets
   .description("Stop tracking a bet")
   .action(function (this: Command, id: string) {
     return cmdBetsUntrack(id, gather(this));
+  });
+
+// bet slips
+
+const slip = program
+  .command("slip")
+  .description("Share tracked bets with one public link (live score, stat vs line, result)");
+
+slip
+  .command("share")
+  .option("--bets <ids>", "comma-separated bet ids (default: your open bets)")
+  .option("--title <text>", "heading shown on the slip")
+  .description("Make a share link (Hobby+)")
+  .action(function (this: Command) {
+    return cmdSlipShare(gather(this) as never);
+  });
+
+slip
+  .command("show")
+  .argument("<id>", "slip id")
+  .description("Show a shared slip with live status (no key needed)")
+  .action(function (this: Command, id: string) {
+    return cmdSlipShow(id, gather(this));
+  });
+
+slip
+  .command("list")
+  .description("Your slips")
+  .action(function (this: Command) {
+    return cmdSlipList(gather(this));
+  });
+
+slip
+  .command("delete")
+  .argument("<id>", "slip id")
+  .description("Take a share link down")
+  .action(function (this: Command, id: string) {
+    return cmdSlipDelete(id, gather(this));
   });
 
 /* ── verified records ───────────────────────────────────────────────── */
