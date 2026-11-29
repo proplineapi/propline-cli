@@ -66,7 +66,7 @@ import {
   cmdStream,
 } from "./commands.js";
 
-export const VERSION = "0.58.0";
+export const VERSION = "0.59.0";
 
 const program = new Command();
 
