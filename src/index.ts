@@ -186,6 +186,10 @@ program
     "include each book's own ids (book_event_id per book, book_outcome_id per outcome) for joining onto a book's native feed — Kalshi ships its event + per-contract tickers. Best with --json",
   )
   .option(
+    "--fees",
+    "add price_after_fees (price after the venue's published fee) on exchanges and prediction markets. Best with --json",
+  )
+  .option(
     "--main-only",
     "per-event table: show only each book's main line (hide alternate lines and N+ milestone rungs)",
   )

@@ -52,7 +52,7 @@
   },
   "dependencies": {
     "commander": "^12.1.0",
-    "propline": "^0.85.0"
+    "propline": "^0.86.0"
   },
   "devDependencies": {
     "@types/node": "^20.19.39",
