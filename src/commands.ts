@@ -805,6 +805,28 @@ export function cmdLineups(
   });
 }
 
+/* ── player ids ───────────────────────────────────────────────────────── */
+
+export function cmdPlayerIds(
+  sport: string,
+  flags: CommonFlags & { team?: string; search?: string },
+): Promise<void> {
+  return runCommand(async () => {
+    const client = buildClient(flags);
+    const r = await client.getPlayerIds(sport, { team: flags.team, search: flags.search });
+    if (flags.json) return printJson(r);
+    process.stdout.write(`${r.sport} — ${r.count} players, ${r.espn_matched} with an ESPN id\n\n`);
+    const cols: Column<(typeof r.players)[number]>[] = [
+      { label: "PLAYER", value: (p) => p.name },
+      { label: "TEAM", value: (p) => p.team_abbr ?? "-" },
+      { label: "PLAYER_ID", value: (p) => p.player_id },
+      { label: "NBA_ID", value: (p) => p.nba_person_id },
+      { label: "ESPN_ID", value: (p) => p.espn_athlete_id ?? "-" },
+    ];
+    printTable(r.players, cols);
+  });
+}
+
 /* ── referees ─────────────────────────────────────────────────────────── */
 
 export function cmdReferees(

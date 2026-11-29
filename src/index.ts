@@ -20,6 +20,7 @@ import {
   cmdGolfRounds,
   cmdInjuries,
   cmdLineups,
+  cmdPlayerIds,
   cmdSplits,
   cmdReferees,
   cmdCoverageMarkets,
@@ -61,7 +62,7 @@ import {
   cmdStream,
 } from "./commands.js";
 
-export const VERSION = "0.56.0";
+export const VERSION = "0.57.0";
 
 const program = new Command();
 
@@ -358,6 +359,17 @@ program
   .description("Lineups for NBA, NFL and NHL: starters, inactives, scratches (free)")
   .action(function (this: Command, sport: string) {
     return cmdLineups(sport, gather(this));
+  });
+
+/* ── player ids ───────────────────────────────────────────────────────── */
+
+program
+  .command("player-ids [sport]")
+  .option("-t, --team <team>", "team name or abbreviation, e.g. BOS")
+  .option("-s, --search <name>", "filter by player name")
+  .description("NBA player id crosswalk: our player_id, NBA personId, ESPN athlete id (free)")
+  .action(function (this: Command, sport: string | undefined) {
+    return cmdPlayerIds(sport ?? "basketball_nba", gather(this));
   });
 
 /* ── referees ─────────────────────────────────────────────────────────── */
