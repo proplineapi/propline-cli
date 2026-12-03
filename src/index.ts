@@ -66,7 +66,7 @@ import {
   cmdStream,
 } from "./commands.js";
 
-export const VERSION = "0.59.0";
+export const VERSION = "0.60.0";
 
 const program = new Command();
 
@@ -144,8 +144,10 @@ program
   .command("ids")
   .argument("<sport>", "sport key (e.g. baseball_mlb)")
   .description("Event id crosswalk: ESPN, MLB gamePk and each book's own event id (free)")
+  .option("--from <date>", "start date YYYY-MM-DD (UTC); with --to lists past events (up to 400 days)")
+  .option("--to <date>", "end date YYYY-MM-DD (UTC)")
   .action(function (this: Command, sport: string) {
-    return cmdIds(sport, gather(this));
+    return cmdIds(sport, gather(this) as never);
   });
 
 program

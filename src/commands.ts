@@ -56,10 +56,13 @@ export function cmdEvents(sport: string, flags: CommonFlags): Promise<void> {
 
 /* ── ids (event id crosswalk) ────────────────────────────────────────── */
 
-export function cmdIds(sport: string, flags: CommonFlags): Promise<void> {
+export function cmdIds(
+  sport: string,
+  flags: CommonFlags & { from?: string; to?: string },
+): Promise<void> {
   return runCommand(async () => {
     const client = buildClient(flags);
-    const events = await client.getEventIds(sport);
+    const events = await client.getEventIds(sport, { from: flags.from, to: flags.to });
     if (flags.json) return printJson(events);
     const cols: Column<(typeof events)[number]>[] = [
       { label: "ID", value: (r) => String(r.id) },

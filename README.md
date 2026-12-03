@@ -147,7 +147,7 @@ propline player-games baseball_mlb "Aaron Judge" --limit 5 --opponent BOS \
 | `propline context <sport> <event_id>` | Game conditions a prop settles under — probable pitchers, lineup, home-plate umpire, first-pitch weather (free) |
 | `propline movement <sport> <event_id>` | Line movement + steam detection across books — sharp-money signal (Hobby+) |
 | `propline resolution-summary` | Graded-prop volume + per-sport breakdown (free) |
-| `propline ids <sport>` | Event id crosswalk — ESPN, MLB gamePk and each book's own event id (free) |
+| `propline ids <sport> [--from YYYY-MM-DD --to YYYY-MM-DD]` | Event id crosswalk — ESPN, MLB gamePk and each book's own event id; --from/--to for past seasons (free) |
 | `propline book-accuracy [--days N] [--sport KEY]` | How well each sportsbook prices player props vs the market (free) |
 | `propline golf-rounds <player> [--tour pga,liv] [--limit N]` | A golfer's completed rounds by tour + L5/L10/L20 averages (free) |
 | `propline injuries <sport> [--team KC] [--status out,questionable]` | Current injury report for NFL, NCAAF, NBA, WNBA, NHL, MLB (free) |
