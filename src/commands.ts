@@ -762,14 +762,24 @@ export function cmdPlays(
   return runCommand(async () => {
     const client = buildClient(flags);
     const nhl = flags.sport === "hockey_nhl" || flags.sport === "nhl";
-    const g = nhl ? await client.getNhlPlays(eventId) : await client.getEventPlays(eventId);
+    const football =
+      flags.sport === "football_nfl" || flags.sport === "nfl" ? "football_nfl"
+      : flags.sport === "football_ncaaf" || flags.sport === "ncaaf" ? "football_ncaaf"
+      : null;
+    const g = nhl
+      ? await client.getNhlPlays(eventId)
+      : football
+        ? await client.getFootballPlays(eventId, football)
+        : await client.getEventPlays(eventId);
     type AnyPlay = Record<string, unknown> & { period: number; type: string };
     const all = g.plays as unknown as AnyPlay[];
     const types = flags.types
       ? new Set(flags.types.split(",").map((t) => t.trim()).filter(Boolean))
       : null;
     const involves = (p: AnyPlay) =>
-      Object.entries(p).some(([k, v]) => (k === "player_id" || k.endsWith("_player_id") || k.endsWith("_id")) && v === flags.player);
+      Object.entries(p).some(([k, v]) => (k === "player_id" || k.endsWith("_id")) && v === flags.player) ||
+      (Array.isArray(p.participants) &&
+        (p.participants as Array<{ player_id?: string }>).some((x) => x.player_id === flags.player));
     const plays = all.filter(
       (p) =>
         (flags.period === undefined || p.period === flags.period) &&
@@ -777,9 +787,11 @@ export function cmdPlays(
         (!flags.player || involves(p)),
     );
     if (flags.json) return printJson({ ...g, plays });
-    const verified = nhl
-      ? (g as { on_ice_verified: boolean }).on_ice_verified
-      : (g as { on_court_verified: boolean }).on_court_verified;
+    const verified = football
+      ? true
+      : nhl
+        ? (g as { on_ice_verified: boolean }).on_ice_verified
+        : (g as { on_court_verified: boolean }).on_court_verified;
     process.stdout.write(
       `${g.away_team} @ ${g.home_team} — ${plays.length} of ${all.length} plays` +
         (verified ? "" : " (lineups not verified)") +
