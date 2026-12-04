@@ -757,35 +757,44 @@ export function cmdSplits(
 
 export function cmdPlays(
   eventId: string,
-  flags: CommonFlags & { period?: number; types?: string; player?: string },
+  flags: CommonFlags & { period?: number; types?: string; player?: string; sport?: string },
 ): Promise<void> {
   return runCommand(async () => {
     const client = buildClient(flags);
-    const g = await client.getEventPlays(eventId);
+    const nhl = flags.sport === "hockey_nhl" || flags.sport === "nhl";
+    const g = nhl ? await client.getNhlPlays(eventId) : await client.getEventPlays(eventId);
+    type AnyPlay = Record<string, unknown> & { period: number; type: string };
+    const all = g.plays as unknown as AnyPlay[];
     const types = flags.types
       ? new Set(flags.types.split(",").map((t) => t.trim()).filter(Boolean))
       : null;
-    const ids = (p: (typeof g.plays)[number]) =>
-      [p.player_id, p.assist_player_id, p.block_player_id, p.steal_player_id, p.foul_drawn_player_id];
-    const plays = g.plays.filter(
+    const involves = (p: AnyPlay) =>
+      Object.entries(p).some(([k, v]) => (k === "player_id" || k.endsWith("_player_id") || k.endsWith("_id")) && v === flags.player);
+    const plays = all.filter(
       (p) =>
         (flags.period === undefined || p.period === flags.period) &&
         (!types || types.has(p.type)) &&
-        (!flags.player || ids(p).includes(flags.player)),
+        (!flags.player || involves(p)),
     );
     if (flags.json) return printJson({ ...g, plays });
+    const verified = nhl
+      ? (g as { on_ice_verified: boolean }).on_ice_verified
+      : (g as { on_court_verified: boolean }).on_court_verified;
     process.stdout.write(
-      `${g.away_team} @ ${g.home_team} — ${plays.length} of ${g.plays.length} plays` +
-        (g.on_court_verified ? "" : " (on-court lineups not verified)") +
+      `${g.away_team} @ ${g.home_team} — ${plays.length} of ${all.length} plays` +
+        (verified ? "" : " (lineups not verified)") +
         `\n\n`,
     );
-    const cols: Column<(typeof plays)[number]>[] = [
+    const cols: Column<AnyPlay>[] = [
       { label: "ID", value: (p) => String(p.id ?? "") },
-      { label: "Q", value: (p) => String(p.period) },
-      { label: "CLOCK", value: (p) => p.clock ?? "" },
+      { label: "P", value: (p) => String(p.period) },
+      { label: "CLOCK", value: (p) => String(p.clock ?? "") },
       { label: "SCORE", value: (p) => `${p.score_away ?? ""}-${p.score_home ?? ""}` },
       { label: "TYPE", value: (p) => [p.type, p.sub_type].filter(Boolean).join(" ") },
-      { label: "PLAY", value: (p) => p.description ?? "" },
+      {
+        label: "PLAY",
+        value: (p) => String(p.description ?? [p.team, p.player_id].filter(Boolean).join(" ")),
+      },
     ];
     printTable(plays, cols);
   });

@@ -153,7 +153,7 @@ propline player-games baseball_mlb "Aaron Judge" --limit 5 --opponent BOS \
 | `propline injuries <sport> [--team KC] [--status out,questionable]` | Current injury report for NFL, NCAAF, NBA, WNBA, NHL, MLB (free) |
 | `propline lineups <sport> [--team BOS] [--event id]` | Lineups for NBA, NFL and NHL (`basketball_nba`, `football_nfl`, `hockey_nhl`) (free) |
 | `propline lineups <sport> --history [--days 7] [--player name]` | Lineup changes over the last 1-90 days (free) |
-| `propline plays <event_id> [--period 4] [--types 2pt,3pt] [--player nba:id]` | NBA play-by-play for one game: clock, shots, fouls, subs (free) |
+| `propline plays <event_id> [--sport hockey_nhl] [--period 4] [--types 2pt,3pt] [--player nba:id]` | NBA or NHL play-by-play for one game: clock, shots, fouls, subs (free) |
 | `propline player-ids [sport] [--team BOS] [--search name]` | NBA player id crosswalk: our player_id, NBA personId, ESPN athlete id (free) |
 | `propline injuries <sport> --history [--days 7] [--player name]` | Injury status changes over the last 1-90 days (free) |
 | `propline splits <sport> [--event-id id] [--market spread]` | DraftKings betting splits: DraftKings customers' handle % and bets % per side (free) |
