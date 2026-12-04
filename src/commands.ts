@@ -753,6 +753,44 @@ export function cmdSplits(
   });
 }
 
+/* ── plays ──────────────────────────────────────────────────────────── */
+
+export function cmdPlays(
+  eventId: string,
+  flags: CommonFlags & { period?: number; types?: string; player?: string },
+): Promise<void> {
+  return runCommand(async () => {
+    const client = buildClient(flags);
+    const g = await client.getEventPlays(eventId);
+    const types = flags.types
+      ? new Set(flags.types.split(",").map((t) => t.trim()).filter(Boolean))
+      : null;
+    const ids = (p: (typeof g.plays)[number]) =>
+      [p.player_id, p.assist_player_id, p.block_player_id, p.steal_player_id, p.foul_drawn_player_id];
+    const plays = g.plays.filter(
+      (p) =>
+        (flags.period === undefined || p.period === flags.period) &&
+        (!types || types.has(p.type)) &&
+        (!flags.player || ids(p).includes(flags.player)),
+    );
+    if (flags.json) return printJson({ ...g, plays });
+    process.stdout.write(
+      `${g.away_team} @ ${g.home_team} — ${plays.length} of ${g.plays.length} plays` +
+        (g.on_court_verified ? "" : " (on-court lineups not verified)") +
+        `\n\n`,
+    );
+    const cols: Column<(typeof plays)[number]>[] = [
+      { label: "ID", value: (p) => String(p.id ?? "") },
+      { label: "Q", value: (p) => String(p.period) },
+      { label: "CLOCK", value: (p) => p.clock ?? "" },
+      { label: "SCORE", value: (p) => `${p.score_away ?? ""}-${p.score_home ?? ""}` },
+      { label: "TYPE", value: (p) => [p.type, p.sub_type].filter(Boolean).join(" ") },
+      { label: "PLAY", value: (p) => p.description ?? "" },
+    ];
+    printTable(plays, cols);
+  });
+}
+
 /* ── lineups ─────────────────────────────────────────────────────────── */
 
 export function cmdLineups(

@@ -20,6 +20,7 @@ import {
   cmdGolfRounds,
   cmdInjuries,
   cmdLineups,
+  cmdPlays,
   cmdPlayerIds,
   cmdSplits,
   cmdReferees,
@@ -66,7 +67,7 @@ import {
   cmdStream,
 } from "./commands.js";
 
-export const VERSION = "0.60.0";
+export const VERSION = "0.61.0";
 
 const program = new Command();
 
@@ -355,6 +356,18 @@ program
   .description("DraftKings betting splits: DraftKings customers' handle % and bets % per side (free)")
   .action(function (this: Command, sport: string) {
     return cmdSplits(sport, gather(this));
+  });
+
+/* ── plays ──────────────────────────────────────────────────────────── */
+
+program
+  .command("plays <event_id>")
+  .option("-q, --period <n>", "only this period (5+ = overtime)", (v) => parseInt(v, 10))
+  .option("--types <list>", "comma-separated play types, e.g. 2pt,3pt,freethrow")
+  .option("-p, --player <id>", "only plays involving this player id (nba:{personId})")
+  .description("NBA play-by-play for one game: clock, shots, fouls, subs (free)")
+  .action(function (this: Command, eventId: string) {
+    return cmdPlays(eventId, gather(this));
   });
 
 /* ── lineups ─────────────────────────────────────────────────────────── */
