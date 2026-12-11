@@ -22,6 +22,7 @@ import {
   cmdLineups,
   cmdPlays,
   cmdPlayerIds,
+  cmdTeams,
   cmdSplits,
   cmdReferees,
   cmdCoverageMarkets,
@@ -67,7 +68,7 @@ import {
   cmdStream,
 } from "./commands.js";
 
-export const VERSION = "0.64.0";
+export const VERSION = "0.65.0";
 
 const program = new Command();
 
@@ -208,9 +209,11 @@ program
   .argument("<sport>", "sport key")
   .option(
     "-d, --days-from <n>",
-    "days back to include (default 3)",
+    "days back to include (default 3, max 30)",
     (v) => parseInt(v, 10),
   )
+  .option("--date-from <day>", "first day YYYY-MM-DD for older games (31 days max per call)")
+  .option("--date-to <day>", "last day YYYY-MM-DD, inclusive")
   .description("Get game scores and status")
   .action(function (this: Command, sport: string) {
     return cmdScores(sport, gather(this));
@@ -391,9 +394,19 @@ program
   .command("player-ids [sport]")
   .option("-t, --team <team>", "team name or abbreviation, e.g. BOS")
   .option("-s, --search <name>", "filter by player name")
-  .description("NBA player id crosswalk: our player_id, NBA personId, ESPN athlete id (free)")
+  .description("NBA / NFL player id crosswalk: player_id, ESPN athlete id, jersey, position (free)")
   .action(function (this: Command, sport: string | undefined) {
     return cmdPlayerIds(sport ?? "basketball_nba", gather(this));
+  });
+
+/* ── teams ────────────────────────────────────────────────────────────── */
+
+program
+  .command("teams <sport>")
+  .option("-s, --search <name>", "filter by team name or key")
+  .description("Team list: team_key, name, team_id, logo URL (free)")
+  .action(function (this: Command, sport: string) {
+    return cmdTeams(sport, gather(this));
   });
 
 /* ── referees ─────────────────────────────────────────────────────────── */

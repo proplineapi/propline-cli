@@ -317,11 +317,15 @@ function printOddsResponse(resp: OddsResponseLike, mainOnly = false): void {
 
 export function cmdScores(
   sport: string,
-  flags: CommonFlags & { daysFrom?: number },
+  flags: CommonFlags & { daysFrom?: number; dateFrom?: string; dateTo?: string },
 ): Promise<void> {
   return runCommand(async () => {
     const client = buildClient(flags);
-    const scores = await client.getScores(sport, { daysFrom: flags.daysFrom });
+    const scores = await client.getScores(sport, {
+      daysFrom: flags.daysFrom,
+      dateFrom: flags.dateFrom,
+      dateTo: flags.dateTo,
+    });
     if (flags.json) return printJson(scores);
     const cols: Column<(typeof scores)[number]>[] = [
       { label: "ID", value: (r) => String(r.id) },
@@ -886,10 +890,32 @@ export function cmdPlayerIds(
       { label: "PLAYER", value: (p) => p.name },
       { label: "TEAM", value: (p) => p.team_abbr ?? "-" },
       { label: "PLAYER_ID", value: (p) => p.player_id },
-      { label: "NBA_ID", value: (p) => p.nba_person_id },
+      { label: "#", value: (p) => p.jersey ?? "-" },
+      { label: "POS", value: (p) => p.position ?? "-" },
+      { label: "NBA_ID", value: (p) => p.nba_person_id ?? "-" },
       { label: "ESPN_ID", value: (p) => p.espn_athlete_id ?? "-" },
     ];
     printTable(r.players, cols);
+  });
+}
+
+/* ── teams ───────────────────────────────────────────────────────────── */
+
+export function cmdTeams(
+  sport: string,
+  flags: CommonFlags & { search?: string },
+): Promise<void> {
+  return runCommand(async () => {
+    const client = buildClient(flags);
+    const r = await client.getTeams(sport, { search: flags.search });
+    if (flags.json) return printJson(r);
+    process.stdout.write(`${r.sport} — ${r.count} teams\n\n`);
+    const cols: Column<(typeof r.teams)[number]>[] = [
+      { label: "TEAM", value: (t) => t.name },
+      { label: "TEAM_KEY", value: (t) => t.team_key },
+      { label: "TEAM_ID", value: (t) => t.team_id },
+    ];
+    printTable(r.teams, cols);
   });
 }
 
