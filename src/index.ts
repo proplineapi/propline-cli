@@ -68,7 +68,7 @@ import {
   cmdStream,
 } from "./commands.js";
 
-export const VERSION = "0.65.0";
+export const VERSION = "0.66.0";
 
 const program = new Command();
 
@@ -946,6 +946,10 @@ webhooks
     "--min-steam-score <n>",
     "minimum 0-100 steam score to fire a steam event",
     (v) => parseFloat(v),
+  )
+  .option(
+    "--pregame-only",
+    "stop price events once the game has started (graded results still arrive)",
   )
   .option(
     "--min-books-agreeing <n>",

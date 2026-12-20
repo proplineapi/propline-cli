@@ -1926,6 +1926,7 @@ export function cmdWebhooksCreate(
     maxEvPct?: number;
     evFairSource?: string;
     batchMax?: number;
+    pregameOnly?: boolean;
   },
 ): Promise<void> {
   return runCommand(async () => {
@@ -1950,6 +1951,7 @@ export function cmdWebhooksCreate(
       maxEvPct: flags.maxEvPct,
       evFairSource: flags.evFairSource,
       batchMax: flags.batchMax,
+      pregameOnly: flags.pregameOnly,
     });
     if (flags.json) return printJson(hook);
     process.stdout.write(
