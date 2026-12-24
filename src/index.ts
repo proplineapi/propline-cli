@@ -47,6 +47,7 @@ import {
   cmdIdsLookup,
   cmdParlay,
   cmdSgp,
+  cmdSgpQuick,
   cmdWebhooksList,
   cmdBetsTrack,
   cmdBetsList,
@@ -68,7 +69,7 @@ import {
   cmdStream,
 } from "./commands.js";
 
-export const VERSION = "0.66.0";
+export const VERSION = "0.67.0";
 
 const program = new Command();
 
@@ -644,6 +645,15 @@ program
   .description("Price a same-game parlay at the book's own correlated odds (Hobby+)")
   .action(function (this: Command, sport: string, eventId: string, file: string) {
     return cmdSgp(sport, eventId, file, gather(this) as never);
+  });
+
+program
+  .command("sgp-quick")
+  .argument("<sport>", "sport key")
+  .argument("<event_id>", "event id")
+  .description("DraftKings' own ready-made same-game parlays with its real prices (pregame; prices Hobby+)")
+  .action(function (this: Command, sport: string, eventId: string) {
+    return cmdSgpQuick(sport, eventId, gather(this) as never);
   });
 
 /* ── closing ────────────────────────────────────────────────────────── */

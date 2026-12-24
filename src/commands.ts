@@ -2414,6 +2414,32 @@ export function cmdSgp(
   });
 }
 
+export function cmdSgpQuick(
+  sport: string,
+  eventId: string,
+  flags: CommonFlags,
+): Promise<void> {
+  return runCommand(async () => {
+    const q = await buildClient(flags).getQuickSgps(sport, eventId);
+    if (flags.json) return printJson(q);
+    process.stdout.write(`${q.away_team} @ ${q.home_team} · ${q.bookmaker_title} ready-made parlays\n`);
+    if (q.redacted) {
+      process.stdout.write("(free tier — prices redacted; Hobby+ unlocks them)\n");
+    }
+    if (q.parlays.length === 0) {
+      process.stdout.write(`${q.reason ?? "none right now"}\n`);
+      return;
+    }
+    const price = (n: number | null): string => (n === null ? "" : formatPrice(n));
+    const cols: Column<(typeof q.parlays)[number]>[] = [
+      { label: "PRICE", value: (r) => price(r.sgp_price), numeric: true },
+      { label: "INDEPENDENT", value: (r) => price(r.independent_price), numeric: true },
+      { label: "LEGS", value: (r) => r.legs.map((l) => l.label).join(" + ") },
+    ];
+    printTable(q.parlays, cols);
+  });
+}
+
 export function cmdClv(
   file: string,
   flags: CommonFlags,

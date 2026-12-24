@@ -142,6 +142,7 @@ propline player-games baseball_mlb "Aaron Judge" --limit 5 --opponent BOS \
 | `propline parlay <file>` | Fair price of a parlay across games (JSON array of legs), each leg's best price and book, and with `--price` the EV% of your offer (Hobby+) |
 | `propline ids-lookup` | Find events with their score from `--book pinnacle --book-event-id ...`, `--espn` or `--mlb-game-pk` (free) |
 | `propline sgp <sport> <event_id> <file>` | Price a same-game parlay at the **book's own** correlated odds (FanDuel, DraftKings, BetOnline, LowVig — `--bookmaker all` prints every book side by side). Takes a JSON array of legs named as `/odds` names them (or `-` for stdin); prints the SGP price beside the independent product and the correlation factor, then one row per leg with its stored / live price and the book's accept/refuse status. `--bookmaker` (Hobby+) |
+| `propline sgp-quick <sport> <event_id>` | DraftKings' own ready-made same-game parlays for a game, with its real prices (pregame; prices Hobby+) |
 | `propline scores <sport>` | Recent scores + status |
 | `propline futures <sport>` | Season-long futures — championship/division/conference winners, MVP + awards, season win totals across Bovada/FanDuel/DraftKings/BetMGM/Pinnacle/Kalshi (free) |
 | `propline context <sport> <event_id>` | Game conditions a prop settles under — probable pitchers, lineup, home-plate umpire, first-pitch weather (free) |
