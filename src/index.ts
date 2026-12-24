@@ -23,6 +23,8 @@ import {
   cmdPlays,
   cmdPlayerIds,
   cmdTeams,
+  cmdStandings,
+  cmdSeasonStats,
   cmdSplits,
   cmdReferees,
   cmdCoverageMarkets,
@@ -69,7 +71,7 @@ import {
   cmdStream,
 } from "./commands.js";
 
-export const VERSION = "0.67.0";
+export const VERSION = "0.68.0";
 
 const program = new Command();
 
@@ -408,6 +410,27 @@ program
   .description("Team list: team_key, name, team_id, logo URL (free)")
   .action(function (this: Command, sport: string) {
     return cmdTeams(sport, gather(this));
+  });
+
+/* ── standings + season stats ─────────────────────────────────────────── */
+
+program
+  .command("standings <sport>")
+  .option("--season <season>", "e.g. 2026 or 2026-27 (default: current)")
+  .description("League standings: record, home / road, streak (free)")
+  .action(function (this: Command, sport: string) {
+    return cmdStandings(sport, gather(this));
+  });
+
+program
+  .command("season-stats <sport> <player>")
+  .option("--season <season>", "e.g. 2026 or 2026-27 (default: latest played)")
+  .option("--season-type <type>", "regular (default), preseason, play_in, postseason")
+  .option("--opponent <team>", "only games against this team")
+  .option("--last <n>", "only the most recent N games (max 100)", (v) => parseInt(v, 10))
+  .description("A player's season averages, totals and rates (free)")
+  .action(function (this: Command, sport: string, player: string) {
+    return cmdSeasonStats(sport, player, gather(this));
   });
 
 /* ── referees ─────────────────────────────────────────────────────────── */

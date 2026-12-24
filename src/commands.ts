@@ -919,6 +919,67 @@ export function cmdTeams(
   });
 }
 
+/* ── standings + season stats ─────────────────────────────────────────── */
+
+export function cmdStandings(
+  sport: string,
+  flags: CommonFlags & { season?: string },
+): Promise<void> {
+  return runCommand(async () => {
+    const client = buildClient(flags);
+    const r = await client.getStandings(sport, { season: flags.season });
+    if (flags.json) return printJson(r);
+    process.stdout.write(`${r.sport} ${r.season ?? ""} standings\n\n`);
+    const cols: Column<(typeof r.teams)[number]>[] = [
+      { label: "GROUP", value: (t) => t.division ?? t.conference ?? "" },
+      { label: "TEAM", value: (t) => t.team },
+      {
+        label: "RECORD",
+        value: (t) =>
+          [t.wins, t.losses, t.ties ?? t.overtime_losses].filter((v) => v !== null).join("-"),
+      },
+      { label: "HOME", value: (t) => t.home_record ?? "" },
+      { label: "ROAD", value: (t) => t.road_record ?? "" },
+      { label: "STREAK", value: (t) => t.streak ?? "" },
+    ];
+    printTable(r.teams, cols);
+  });
+}
+
+export function cmdSeasonStats(
+  sport: string,
+  player: string,
+  flags: CommonFlags & {
+    season?: string;
+    seasonType?: string;
+    opponent?: string;
+    last?: number;
+  },
+): Promise<void> {
+  return runCommand(async () => {
+    const client = buildClient(flags);
+    const r = await client.getPlayerSeasonStats(sport, player, {
+      season: flags.season,
+      seasonType: flags.seasonType as "regular" | undefined,
+      opponent: flags.opponent,
+      last: flags.last,
+    });
+    if (flags.json) return printJson(r);
+    process.stdout.write(
+      `${r.player_name} — ${r.season ?? "no season"} ${r.season_type}, ${r.games} games\n\n`,
+    );
+    const rates = Object.entries(r.rates).map(([k, v]) => `${k} ${v}`);
+    if (rates.length) process.stdout.write(`${rates.join("  ")}\n\n`);
+    const rows = Object.keys(r.totals).map((k) => ({ k, avg: r.averages[k], total: r.totals[k] }));
+    const cols: Column<(typeof rows)[number]>[] = [
+      { label: "STAT", value: (x) => x.k },
+      { label: "PER GAME", value: (x) => (x.avg === undefined ? "" : String(x.avg)) },
+      { label: "TOTAL", value: (x) => String(x.total) },
+    ];
+    printTable(rows, cols);
+  });
+}
+
 /* ── referees ─────────────────────────────────────────────────────────── */
 
 export function cmdReferees(
