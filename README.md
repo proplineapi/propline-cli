@@ -153,6 +153,7 @@ propline player-games baseball_mlb "Aaron Judge" --limit 5 --opponent BOS \
 | `propline golf-rounds <player> [--tour pga,liv] [--limit N]` | A golfer's completed rounds by tour + L5/L10/L20 averages (free) |
 | `propline injuries <sport> [--team KC] [--status out,questionable]` | Current injury report for NFL, NCAAF, NBA, WNBA, NHL, MLB (free) |
 | `propline lineups <sport> [--team BOS] [--event id]` | Lineups for NBA, NFL and NHL (`basketball_nba`, `football_nfl`, `hockey_nhl`) (free) |
+| `propline lineups <sport> --date 2024-01-10` | Final rosters of a past game date (NBA from 2023-10-24) (free) |
 | `propline lineups <sport> --history [--days 7] [--player name]` | Lineup changes over the last 1-90 days (free) |
 | `propline plays <event_id> [--sport hockey_nhl\|football_nfl\|football_ncaaf] [--period 4] [--types 2pt,3pt] [--player id]` | NBA, NHL, NFL or college football play-by-play for one game (free) |
 | `propline player-ids [sport] [--team BOS] [--search name]` | NBA player id crosswalk: our player_id, NBA personId, ESPN athlete id (free) |

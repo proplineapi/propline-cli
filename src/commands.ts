@@ -826,6 +826,7 @@ export function cmdLineups(
     history?: boolean;
     days?: number;
     player?: string;
+    date?: string;
   },
 ): Promise<void> {
   return runCommand(async () => {
@@ -854,7 +855,11 @@ export function cmdLineups(
       printTable(h.changes, cols);
       return;
     }
-    const r = await client.getLineups(sport, { team: flags.team, eventId: flags.event });
+    const r = await client.getLineups(sport, {
+      team: flags.team,
+      eventId: flags.event,
+      date: flags.date,
+    });
     if (flags.json) return printJson(r);
     process.stdout.write(`${r.sport} — ${r.count} games\n\n`);
     const rows = r.games.flatMap((g) =>
@@ -869,7 +874,7 @@ export function cmdLineups(
       { label: "POS", value: (p) => p.position ?? "-" },
       { label: "ROLE", value: (p) => p.role },
       { label: "STATUS", value: (p) => p.status },
-      { label: "SINCE", value: (p) => formatTime(p.since) },
+      { label: "SINCE", value: (p) => (p.since ? formatTime(p.since) : "-") },
     ];
     printTable(rows, cols);
   });

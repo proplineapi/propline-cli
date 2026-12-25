@@ -71,7 +71,7 @@ import {
   cmdStream,
 } from "./commands.js";
 
-export const VERSION = "0.68.0";
+export const VERSION = "0.69.0";
 
 const program = new Command();
 
@@ -383,6 +383,7 @@ program
   .command("lineups <sport>")
   .option("-t, --team <team>", "team name or abbreviation, e.g. BOS")
   .option("-e, --event <id>", "only this PropLine event id", (v) => parseInt(v, 10))
+  .option("--date <date>", "a past game date, YYYY-MM-DD (NBA from 2023-10-24)")
   .option("--history", "show lineup changes instead of the current lineups")
   .option("-d, --days <n>", "with --history: 1-90 days (default 7)", (v) => parseInt(v, 10))
   .option("-p, --player <name>", "with --history: filter by player name")
