@@ -766,6 +766,7 @@ export function cmdPlays(
   return runCommand(async () => {
     const client = buildClient(flags);
     const nhl = flags.sport === "hockey_nhl" || flags.sport === "nhl";
+    const mlb = flags.sport === "baseball_mlb" || flags.sport === "mlb";
     const football =
       flags.sport === "football_nfl" || flags.sport === "nfl" ? "football_nfl"
       : flags.sport === "football_ncaaf" || flags.sport === "ncaaf" ? "football_ncaaf"
@@ -774,6 +775,8 @@ export function cmdPlays(
       ? await client.getNhlPlays(eventId)
       : football
         ? await client.getFootballPlays(eventId, football)
+        : mlb
+        ? await client.getMlbPlays(eventId)
         : await client.getEventPlays(eventId);
     type AnyPlay = Record<string, unknown> & { period: number; type: string };
     const all = g.plays as unknown as AnyPlay[];
@@ -791,7 +794,7 @@ export function cmdPlays(
         (!flags.player || involves(p)),
     );
     if (flags.json) return printJson({ ...g, plays });
-    const verified = football
+    const verified = football || mlb
       ? true
       : nhl
         ? (g as { on_ice_verified: boolean }).on_ice_verified
@@ -804,7 +807,7 @@ export function cmdPlays(
     const cols: Column<AnyPlay>[] = [
       { label: "ID", value: (p) => String(p.id ?? "") },
       { label: "P", value: (p) => String(p.period) },
-      { label: "CLOCK", value: (p) => String(p.clock ?? "") },
+      { label: "CLOCK", value: (p) => String(p.clock ?? p.half ?? "") },
       { label: "SCORE", value: (p) => `${p.score_away ?? ""}-${p.score_home ?? ""}` },
       { label: "TYPE", value: (p) => [p.type, p.sub_type].filter(Boolean).join(" ") },
       {
