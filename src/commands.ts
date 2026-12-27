@@ -2821,6 +2821,65 @@ export function cmdIdsLookup(
   });
 }
 
+export function cmdParlayQuote(
+  file: string,
+  flags: CommonFlags & { bookmaker?: string },
+): Promise<void> {
+  return runCommand(async () => {
+    const client = buildClient(flags);
+    const raw =
+      file === "-"
+        ? await new Promise<string>((resolve, reject) => {
+            let buf = "";
+            process.stdin.setEncoding("utf8");
+            process.stdin.on("data", (c) => (buf += c));
+            process.stdin.on("end", () => resolve(buf));
+            process.stdin.on("error", reject);
+          })
+        : await readFile(file, "utf8");
+    let legs: unknown;
+    try {
+      legs = JSON.parse(raw);
+    } catch (e) {
+      throw new Error(`Could not parse ${file === "-" ? "stdin" : file} as JSON: ${(e as Error).message}`);
+    }
+    if (!Array.isArray(legs)) throw new Error("Expected a JSON array of legs.");
+
+    const res = await client.quoteParlay(legs as never, flags.bookmaker ?? "fanduel");
+    if (flags.json) return printJson(res);
+
+    if (res.redacted) {
+      process.stdout.write("(free tier — prices redacted; Hobby+ unlocks the quotes)\n");
+    }
+    type Row = { book: string; price: string; indep: string; note: string };
+    const rows: Row[] = [
+      ...res.quotes.map((q) => {
+        const refused = q.legs.filter((l) => l.failure_code).map((l) => `leg ${l.index}: ${l.failure_code}`);
+        return {
+          book: q.bookmaker_title,
+          price: q.price === null ? "" : formatPrice(q.price),
+          indep: q.independent_price === null ? "" : formatPrice(q.independent_price),
+          note:
+            q.quoted === false
+              ? `not quoted ${refused.join(", ")}`.trim()
+              : q.bookmaker === res.best_bookmaker && res.quotes.length > 1
+                ? "best"
+                : "",
+        };
+      }),
+      ...res.errors.map((e) => ({
+        book: e.bookmaker_title, price: "", indep: "", note: `${e.status} ${e.error ?? "error"}`,
+      })),
+    ];
+    printTable(rows, [
+      { label: "BOOK", value: (r) => r.book },
+      { label: "TICKET", value: (r) => r.price, numeric: true },
+      { label: "INDEPENDENT", value: (r) => r.indep, numeric: true },
+      { label: "", value: (r) => r.note },
+    ]);
+  });
+}
+
 export function cmdParlay(
   file: string,
   flags: CommonFlags & { price?: string },

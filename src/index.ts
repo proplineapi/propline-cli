@@ -48,6 +48,7 @@ import {
   cmdSettle,
   cmdIdsLookup,
   cmdParlay,
+  cmdParlayQuote,
   cmdSgp,
   cmdSgpQuick,
   cmdWebhooksList,
@@ -71,7 +72,7 @@ import {
   cmdStream,
 } from "./commands.js";
 
-export const VERSION = "0.70.0";
+export const VERSION = "0.71.0";
 
 const program = new Command();
 
@@ -653,6 +654,18 @@ program
   .description("Fair price of a parlay across games and each book's price (Hobby+)")
   .action(function (this: Command, file: string) {
     return cmdParlay(file, gather(this) as never);
+  });
+
+program
+  .command("parlay-quote")
+  .argument(
+    "<file>",
+    'JSON array of legs (sport_key, event_id, market, name, description, point, period, team, or book_outcome_id), or "-" for stdin',
+  )
+  .option("-B, --bookmaker <key>", "fanduel, novig, or all for both", "fanduel")
+  .description("A book's own price for a whole ticket: same-game groups plus other games (Hobby+)")
+  .action(function (this: Command, file: string) {
+    return cmdParlayQuote(file, gather(this) as never);
   });
 
 /* ── sgp ────────────────────────────────────────────────────────────── */
