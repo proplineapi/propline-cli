@@ -771,7 +771,16 @@ export function cmdPlays(
       flags.sport === "football_nfl" || flags.sport === "nfl" ? "football_nfl"
       : flags.sport === "football_ncaaf" || flags.sport === "ncaaf" ? "football_ncaaf"
       : null;
-    const g = nhl
+    const euro =
+      flags.sport === "basketball_eurocup" || flags.sport === "eurocup" ? "basketball_eurocup"
+      : flags.sport === "basketball_euroleague" || flags.sport === "euroleague" ? "basketball_euroleague"
+      : null;
+    const soccer = flags.sport?.startsWith("soccer_") ? flags.sport : null;
+    const g = euro
+      ? await client.getEuroleaguePlays(eventId, euro)
+      : soccer
+      ? await client.getSoccerPlays(eventId, soccer)
+      : nhl
       ? await client.getNhlPlays(eventId)
       : football
         ? await client.getFootballPlays(eventId, football)
@@ -794,7 +803,7 @@ export function cmdPlays(
         (!flags.player || involves(p)),
     );
     if (flags.json) return printJson({ ...g, plays });
-    const verified = football || mlb
+    const verified = football || mlb || soccer
       ? true
       : nhl
         ? (g as { on_ice_verified: boolean }).on_ice_verified

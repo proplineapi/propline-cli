@@ -72,7 +72,7 @@ import {
   cmdStream,
 } from "./commands.js";
 
-export const VERSION = "0.71.0";
+export const VERSION = "0.72.0";
 
 const program = new Command();
 
@@ -369,11 +369,11 @@ program
 
 program
   .command("plays <event_id>")
-  .option("-s, --sport <sport>", "basketball_nba (default), hockey_nhl, baseball_mlb, football_nfl or football_ncaaf")
+  .option("-s, --sport <sport>", "basketball_nba (default), basketball_euroleague, basketball_eurocup, hockey_nhl, baseball_mlb, football_nfl, football_ncaaf or a soccer league")
   .option("-q, --period <n>", "only this period (5+ = overtime; the inning on MLB)", (v) => parseInt(v, 10))
   .option("--types <list>", "comma-separated play types, e.g. 2pt,3pt,freethrow")
   .option("-p, --player <id>", "only plays involving this player id (nba:… or nhl:…)")
-  .description("NBA, NHL, MLB, NFL or college football play-by-play for one game (free)")
+  .description("NBA, EuroLeague, NHL, MLB, NFL, college football play-by-play or soccer match events (free)")
   .action(function (this: Command, eventId: string) {
     return cmdPlays(eventId, gather(this));
   });
