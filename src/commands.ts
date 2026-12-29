@@ -102,6 +102,7 @@ export function cmdOdds(
     links?: boolean;
     bookIds?: boolean;
     fees?: boolean;
+    volume?: boolean;
     mainOnly?: boolean;
   },
 ): Promise<void> {
@@ -113,6 +114,7 @@ export function cmdOdds(
     const includeLinks = flags.links;
     const includeBookIds = flags.bookIds;
     const includeFees = flags.fees;
+    const includeVolume = flags.volume;
 
     if (eventId) {
       const resp = await client.getOdds(sport, {
@@ -123,6 +125,7 @@ export function cmdOdds(
         includeLinks,
         includeBookIds,
         includeFees,
+        includeVolume,
       });
       if (flags.json) return printJson(resp);
       printOddsResponse(resp, flags.mainOnly === true);
@@ -137,6 +140,7 @@ export function cmdOdds(
       includeLinks,
       includeBookIds,
       includeFees,
+      includeVolume,
     });
     if (flags.json) return printJson(resp);
     // Bulk: one row per (event, book, market, outcome) gets dense fast.

@@ -72,7 +72,7 @@ import {
   cmdStream,
 } from "./commands.js";
 
-export const VERSION = "0.72.0";
+export const VERSION = "0.73.0";
 
 const program = new Command();
 
@@ -196,6 +196,10 @@ program
   .option(
     "--fees",
     "add price_after_fees (price after the venue's published fee) on exchanges and prediction markets. Best with --json",
+  )
+  .option(
+    "--volume",
+    "add traded_volume (how much has traded so far) on Kalshi, Polymarket and Novig. Best with --json",
   )
   .option(
     "--main-only",
