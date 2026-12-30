@@ -33,6 +33,8 @@ import {
   cmdLive,
   cmdEv,
   cmdProjections,
+  cmdWinProbability,
+  cmdFacts,
   cmdBestLine,
   cmdBetLink,
   cmdPlayers,
@@ -72,7 +74,7 @@ import {
   cmdStream,
 } from "./commands.js";
 
-export const VERSION = "0.75.0";
+export const VERSION = "0.76.0";
 
 const program = new Command();
 
@@ -529,6 +531,32 @@ program
   .description("Cross-book +EV against a sharp no-vig fair line (Pro tier)")
   .action(function (this: Command, sport: string, eventId: string) {
     return cmdEv(sport, eventId, gather(this));
+  });
+
+/* ── win-probability + facts ────────────────────────────────────────── */
+
+program
+  .command("win-probability")
+  .argument("<sport>", "sport key")
+  .argument("[event_id]", "event id (omit for every listed game)")
+  .option("--history", "how it moved over time (needs an event id)")
+  .option("--interval <step>", "history step: 30s, 1m, 5m, 15m, 30m, 1h")
+  .description(
+    "Each team's chance to win, from the median of 3+ books' moneylines (Hobby+)",
+  )
+  .action(function (this: Command, sport: string, eventId?: string) {
+    return cmdWinProbability(sport, eventId, gather(this));
+  });
+
+program
+  .command("facts")
+  .argument("<sport>", "sport key")
+  .argument("<event_id>", "event id")
+  .option("-m, --markets <list>", "comma-separated market keys")
+  .option("-p, --player <name>", "one player's name or player_id")
+  .description("Printable facts about a game's player props (Hobby+)")
+  .action(function (this: Command, sport: string, eventId: string) {
+    return cmdFacts(sport, eventId, gather(this));
   });
 
 /* ── projections ────────────────────────────────────────────────────── */

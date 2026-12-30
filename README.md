@@ -168,6 +168,8 @@ propline player-games baseball_mlb "Aaron Judge" --limit 5 --opponent BOS \
 | `propline live` | Every in-progress game across the major sports |
 | `propline ev <sport> <event_id>` | Cross-book +EV vs no-vig fair line (Pro) |
 | `propline projections <sport> <event_id>` | Market-implied consensus projection per (market, player) — the line where no-vig P(over) crosses 50%, median across books (Hobby+) |
+| `propline win-probability <sport> [event_id]` | Each team's chance to win, from 3+ books' moneylines. `--history` for how it moved |
+| `propline facts <sport> <event_id>` | Printable facts about a game's player props |
 | `propline best-line <sport> <event_id>` | Cross-book line shopping — best price per (market, player, line) across all comparable books. `--markets` + `--bookmakers` filters (Hobby+) |
 | `propline players <sport> <search>` | Search players by name fragment — stable `player_id` + every spelling the books use (free) |
 | `propline player-history <sport> <player>` | Recent prop history for a player on a market. Accepts a name or `player_id`; `--main-line-only` drops alt-ladder rungs; the MAIN column marks the main line (M) and in-play line moves (*) |

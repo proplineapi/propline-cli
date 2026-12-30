@@ -5,7 +5,13 @@
 // existing surface.
 
 import { readFile } from "node:fs/promises";
-import type { PropLine, PlayerMarketTrend, HitRateSplit } from "propline";
+import type {
+  PropLine,
+  PlayerMarketTrend,
+  HitRateSplit,
+  SportWinProbabilityResponse,
+  WinProbabilityRow,
+} from "propline";
 import { buildClient, runCommand, type ClientFlags } from "./client.js";
 import {
   printJson,
@@ -1326,6 +1332,71 @@ export function cmdEv(
       { label: "EV%", value: (r) => r.ev, numeric: true },
     ];
     printTable(filtered, cols);
+  });
+}
+
+/* ── win-probability + facts ────────────────────────────────────────── */
+
+const pct = (p: number | null): string =>
+  p == null ? "—" : `${(p * 100).toFixed(1)}%`;
+
+export function cmdWinProbability(
+  sport: string,
+  eventId: string | undefined,
+  flags: CommonFlags & { history?: boolean; interval?: string },
+): Promise<void> {
+  return runCommand(async () => {
+    const client = buildClient(flags);
+    if (flags.history) {
+      if (!eventId) throw new Error("--history needs an event id");
+      const resp = await client.getEventWinProbabilityHistory(sport, eventId, {
+        interval: (flags.interval ?? "5m") as "5m",
+      });
+      if (flags.json) return printJson(resp);
+      process.stdout.write(`${resp.away_team} @ ${resp.home_team}\n`);
+      printTable(resp.points, [
+        { label: "AT", value: (p) => p.at },
+        { label: "IN PLAY", value: (p) => (p.in_play ? "yes" : "") },
+        { label: "AWAY", value: (p) => pct(p.away_win_prob), numeric: true },
+        { label: "HOME", value: (p) => pct(p.home_win_prob), numeric: true },
+        { label: "BOOKS", value: (p) => String(p.books), numeric: true },
+      ]);
+      return;
+    }
+    const resp = eventId
+      ? await client.getEventWinProbability(sport, eventId)
+      : await client.getWinProbability(sport);
+    if (flags.json) return printJson(resp);
+    const rows: WinProbabilityRow[] =
+      "events" in resp ? (resp as SportWinProbabilityResponse).events : [resp as WinProbabilityRow];
+    printTable(rows, [
+      { label: "ID", value: (r) => r.id },
+      { label: "AWAY", value: (r) => truncate(r.away_team, 24) },
+      { label: "WIN", value: (r) => pct(r.away_win_prob), numeric: true },
+      { label: "HOME", value: (r) => truncate(r.home_team, 24) },
+      { label: "WIN", value: (r) => pct(r.home_win_prob), numeric: true },
+      { label: "DRAW", value: (r) => pct(r.draw_prob), numeric: true },
+      { label: "LIVE", value: (r) => (r.live ? "yes" : "") },
+      { label: "BOOKS", value: (r) => String(r.books.length), numeric: true },
+    ]);
+  });
+}
+
+export function cmdFacts(
+  sport: string,
+  eventId: string,
+  flags: CommonFlags & { markets?: string; player?: string },
+): Promise<void> {
+  return runCommand(async () => {
+    const client = buildClient(flags);
+    const resp = await client.getEventFacts(sport, eventId, {
+      markets: parseMarketsFlag(flags.markets),
+      player: flags.player,
+    });
+    if (flags.json) return printJson(resp);
+    for (const f of resp.facts) {
+      process.stdout.write(`${f.text} (${f.best_price > 0 ? "+" : ""}${f.best_price} ${f.best_book})\n`);
+    }
   });
 }
 
