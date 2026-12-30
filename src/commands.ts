@@ -115,6 +115,7 @@ export function cmdOdds(
     const includeBookIds = flags.bookIds;
     const includeFees = flags.fees;
     const includeVolume = flags.volume;
+    const lineType = flags.mainOnly ? "main" : undefined;
 
     if (eventId) {
       const resp = await client.getOdds(sport, {
@@ -126,6 +127,7 @@ export function cmdOdds(
         includeBookIds,
         includeFees,
         includeVolume,
+        lineType,
       });
       if (flags.json) return printJson(resp);
       printOddsResponse(resp, flags.mainOnly === true);
@@ -141,6 +143,7 @@ export function cmdOdds(
       includeBookIds,
       includeFees,
       includeVolume,
+      lineType,
     });
     if (flags.json) return printJson(resp);
     // Bulk: one row per (event, book, market, outcome) gets dense fast.

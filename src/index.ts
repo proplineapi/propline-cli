@@ -72,7 +72,7 @@ import {
   cmdStream,
 } from "./commands.js";
 
-export const VERSION = "0.73.0";
+export const VERSION = "0.74.0";
 
 const program = new Command();
 
@@ -203,7 +203,7 @@ program
   )
   .option(
     "--main-only",
-    "per-event table: show only each book's main line (hide alternate lines and N+ milestone rungs)",
+    "only each book's main line, for a sport or one game (leaves out alternate lines and N+ milestone rungs)",
   )
   .description("Get current odds across all books")
   .action(function (this: Command, sport: string, eventId: string | undefined) {
