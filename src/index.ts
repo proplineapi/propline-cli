@@ -322,6 +322,7 @@ program
     (v) => parseInt(v, 10),
   )
   .option("-s, --sport <key>", "limit to one sport key, e.g. baseball_mlb")
+  .option("--game-lines", "score moneylines, spreads and totals instead of props")
   .description("How well each sportsbook prices player props vs the market (free)")
   .action(function (this: Command) {
     return cmdBookAccuracy(gather(this));

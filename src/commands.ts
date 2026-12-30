@@ -581,21 +581,26 @@ export function cmdResolutionSummary(
 /* ── book-accuracy ───────────────────────────────────────────────────── */
 
 export function cmdBookAccuracy(
-  flags: CommonFlags & { days?: number; sport?: string },
+  flags: CommonFlags & { days?: number; sport?: string; gameLines?: boolean },
 ): Promise<void> {
   return runCommand(async () => {
     const client = buildClient(flags);
-    const r = await client.getBookAccuracy({ days: flags.days, sport: flags.sport });
+    const q = { days: flags.days, sport: flags.sport };
+    const r = flags.gameLines
+      ? await client.getBookAccuracy({ ...q, type: "game_lines" })
+      : await client.getBookAccuracy(q);
     if (flags.json) return printJson(r);
     process.stdout.write(
-      `Sportsbook prop-pricing accuracy — ${r.total_props.toLocaleString()} props, ` +
+      `Sportsbook ${flags.gameLines ? "game-line" : "prop-pricing"} accuracy — ` +
+        `${Number(flags.gameLines ? r.total_lines : r.total_props).toLocaleString()} ` +
+        `${flags.gameLines ? "lines" : "props"}, ` +
         `last ${r.days}d${r.sport ? ` (${r.sport})` : ""}\n` +
         `skill_bp > 0 = closer to the result than the market average. ` +
         `A pricing report, not a betting edge.\n\n`,
     );
     const rows = [...r.books]
       .sort((a, b) => b.skill_bp - a.skill_bp)
-      .map((b, i) => ({ ...b, rank: i + 1 }));
+      .map((b, i) => ({ ...b, rank: i + 1, n: Number("lines" in b ? b.lines : b.props) }));
     const cols: Column<(typeof rows)[number]>[] = [
       { label: "#", value: (b) => String(b.rank), numeric: true },
       { label: "BOOK", value: (b) => b.title },
@@ -606,7 +611,11 @@ export function cmdBookAccuracy(
       },
       { label: "VERDICT", value: (b) => b.verdict },
       { label: "MARGIN%", value: (b) => b.margin_pct.toFixed(2), numeric: true },
-      { label: "PROPS", value: (b) => b.props.toLocaleString(), numeric: true },
+      {
+        label: flags.gameLines ? "LINES" : "PROPS",
+        value: (b) => b.n.toLocaleString(),
+        numeric: true,
+      },
     ];
     printTable(rows, cols);
   });
