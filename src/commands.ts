@@ -351,6 +351,18 @@ export function cmdScores(
       },
       { label: "COMMENCED", value: (r) => formatTime(r.commence_time) },
     ];
+    if (sport.startsWith("soccer")) {
+      const yesNo = (v: unknown) => (v === true ? "yes" : v === false ? "no" : "");
+      cols.push(
+        {
+          label: "STAGE",
+          value: (r) => (r.stage ?? "") + (r.leg ? ` leg ${r.leg}/${r.legs_total}` : ""),
+        },
+        { label: "ET POSSIBLE", value: (r) => yesNo(r.extra_time_possible) },
+        { label: "WENT TO ET", value: (r) => yesNo(r.went_to_extra_time) },
+        { label: "PENS", value: (r) => yesNo(r.went_to_penalties) },
+      );
+    }
     printTable(scores, cols);
   });
 }
