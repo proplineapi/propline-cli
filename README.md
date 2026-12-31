@@ -151,6 +151,7 @@ propline player-games baseball_mlb "Aaron Judge" --limit 5 --opponent BOS \
 | `propline resolution-summary` | Graded-prop volume + per-sport breakdown (free) |
 | `propline ids <sport> [--from YYYY-MM-DD --to YYYY-MM-DD]` | Event id crosswalk — ESPN, MLB gamePk and each book's own event id; --from/--to for past seasons (free) |
 | `propline book-accuracy [--days N] [--sport KEY]` | How well each sportsbook prices player props vs the market (free) |
+| `propline golf-leaderboard [player] [--tour pga]` | Live golf leaderboard; add a player for the score on every hole (free) |
 | `propline golf-rounds <player> [--tour pga,liv] [--limit N]` | A golfer's completed rounds by tour + L5/L10/L20 averages (free) |
 | `propline injuries <sport> [--team KC] [--status out,questionable]` | Current injury report for NFL, NCAAF, NBA, WNBA, NHL, MLB (free) |
 | `propline lineups <sport> [--team BOS] [--event id]` | Lineups for NBA, NFL and NHL (`basketball_nba`, `football_nfl`, `hockey_nhl`) (free) |

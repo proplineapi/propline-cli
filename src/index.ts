@@ -17,6 +17,7 @@ import {
   cmdDfsPayouts,
   cmdResolutionSummary,
   cmdBookAccuracy,
+  cmdGolfLeaderboard,
   cmdGolfRounds,
   cmdInjuries,
   cmdLineups,
@@ -74,7 +75,7 @@ import {
   cmdStream,
 } from "./commands.js";
 
-export const VERSION = "0.76.0";
+export const VERSION = "0.77.0";
 
 const program = new Command();
 
@@ -328,6 +329,18 @@ program
   .description("How well each sportsbook prices player props vs the market (free)")
   .action(function (this: Command) {
     return cmdBookAccuracy(gather(this));
+  });
+
+/* ── golf-leaderboard ────────────────────────────────────────────────── */
+
+program
+  .command("golf-leaderboard [player]")
+  .option("-t, --tour <tour>", "pga (default), dp_world, liv, lpga, korn_ferry or champions")
+  .option("-e, --event <id>", "ESPN event id of a past tournament")
+  .option("-n, --limit <n>", "players to show (default 30)", (v) => parseInt(v, 10))
+  .description("Live golf leaderboard; add a player for the score on every hole (free)")
+  .action(function (this: Command, player: string | undefined) {
+    return cmdGolfLeaderboard(player, gather(this));
   });
 
 /* ── golf-rounds ─────────────────────────────────────────────────────── */

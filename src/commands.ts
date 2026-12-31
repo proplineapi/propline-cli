@@ -639,6 +639,38 @@ export function cmdBookAccuracy(
   });
 }
 
+/* ── golf-leaderboard ────────────────────────────────────────────────── */
+
+export function cmdGolfLeaderboard(
+  player: string | undefined,
+  flags: CommonFlags & { tour?: string; event?: string; limit?: number },
+): Promise<void> {
+  return runCommand(async () => {
+    const client = buildClient(flags);
+    const b = await client.getGolfLeaderboard({ tour: flags.tour, eventId: flags.event });
+    if (flags.json) return printJson(b);
+    const par = (v: number | null) => (v === null ? "-" : v > 0 ? `+${v}` : v === 0 ? "E" : String(v));
+    process.stdout.write(`${b.tournament} — ${b.status}\n\n`);
+    const want = player?.toLowerCase();
+    const rows = b.players.filter((p) => !want || p.player_name.toLowerCase().includes(want));
+    const cols: Column<(typeof rows)[number]>[] = [
+      { label: "POS", value: (p) => p.position ?? "-" },
+      { label: "PLAYER", value: (p) => p.player_name },
+      { label: "TOTAL", value: (p) => par(p.total_to_par) },
+      { label: "THRU", value: (p) => (p.thru === null ? "-" : String(p.thru)) },
+      { label: "ROUNDS", value: (p) => p.rounds.map((r) => r.strokes ?? "-").join(" ") },
+    ];
+    printTable(want ? rows : rows.slice(0, flags.limit ?? 30), cols);
+    if (!want) return;
+    for (const p of rows.slice(0, 3)) {
+      for (const r of p.rounds.filter((x) => x.holes.length)) {
+        const holes = r.holes.map((h) => `${h.hole}:${h.strokes}(${par(h.to_par)})`).join(" ");
+        process.stdout.write(`\n${p.player_name} R${r.round}  ${holes}\n`);
+      }
+    }
+  });
+}
+
 /* ── golf-rounds ─────────────────────────────────────────────────────── */
 
 export function cmdGolfRounds(
